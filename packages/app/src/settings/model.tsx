@@ -17,11 +17,13 @@ export type WorkspaceLastUsed = Settings["workspaces"]["lastUsed"][string]
 
 export type FollowUpBehavior = Settings["general"]["followUpBehavior"]
 
+export type QuestionSubmitKey = Settings["general"]["questionSubmitKey"]
+
 export type BackgroundActivity = Settings["general"]["backgroundActivity"]
 
 export type TimelineWidth = Settings["general"]["timelineWidth"]
 
-export type SidebarOrganize = Settings["general"]["sidebarOrganize"]
+export type SidebarOrganize = Exclude<Settings["general"]["sidebarOrganize"], "projects">
 
 export type TabLayout = Settings["appearance"]["tabLayout"]
 
@@ -137,11 +139,17 @@ const generalSchema = Persistence.struct({
   newTimeline: Persistence.optional(Schema.Boolean),
   // Browser-style session tab grouping across vertical and horizontal tabs.
   tabGroups: Persistence.optional(Schema.Boolean),
+  // One side panel open state for every session tab, instead of one per tab.
+  sharedSidePanel: Persistence.optional(Schema.Boolean),
+  // "projects" is retired; `resolveSidebarOrganize` moves it to its replacement.
   sidebarOrganize: Schema.Literals(["projects", "list", "customize", "recent", "consolidated"]),
   mobileTitlebarPosition: Schema.Literals(["top", "bottom"]),
   // Owned by the review plugin, which copies it out once; kept so settings rewrites cannot drop it first.
   mobileDiffWrap: Persistence.optional(Schema.Boolean),
   followUpBehavior: Schema.Literals(["queue", "steer"]),
+  // The key that moves a question dock on, or submits it on the last question. The other Enter selects an answer or
+  // starts a new line in the custom answer.
+  questionSubmitKey: Schema.Literals(["enter", "mod+enter"]),
 })
 
 const appearanceSchema = Persistence.struct({
@@ -153,6 +161,8 @@ const appearanceSchema = Persistence.struct({
   tabLayout: Schema.Literals(["horizontal", "vertical", "inbox"]),
   // Prototype (local/dev desktop builds): tabs at `tabLayout`'s position, or one list of every session.
   navigation: Persistence.optional(Schema.Literals(["tabs", "list"])),
+  // Prototype: open tabs grouped by their project or server.
+  tabGrouping: Persistence.optional(Schema.Literals(["none", "project", "server"])),
   sidebarOpen: Persistence.optional(Schema.Boolean),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
 })
@@ -316,6 +326,7 @@ export const defaultSettings: Settings = {
     sidebarOrganize: "list",
     mobileTitlebarPosition: "top",
     followUpBehavior: "steer",
+    questionSubmitKey: "enter",
   },
   appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "horizontal", reduceMotion: "system" },
   keybinds: {},
@@ -344,6 +355,16 @@ export function recentSessionsAvailable(platform: "web" | "desktop", channel: Im
   return platform === "desktop" && (channel === "local" || channel === "dev")
 }
 
+/** Projects moved to Consolidated where this build offers it (local/dev desktop), and to Customize elsewhere. */
+export function resolveSidebarOrganize(
+  value: Settings["general"]["sidebarOrganize"] | undefined,
+  options: readonly SidebarOrganize[],
+): SidebarOrganize {
+  if (value === "projects") return options.includes("consolidated") ? "consolidated" : "customize"
+
+  return value && options.includes(value) ? value : "list"
+}
+
 export const { use: useSettings, provider: SettingsProvider } = createSimpleContext({
   name: "Settings",
   gate: false,
@@ -353,8 +374,12 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
     const prototypes = recentSessionsAvailable(usePlatform().platform, import.meta.env.VITE_OPENCODE_CHANNEL)
 
     const sidebarOrganizeOptions: SidebarOrganize[] = prototypes
-      ? ["list", "projects", "customize", "recent", "consolidated"]
-      : ["list", "projects", "customize"]
+      ? ["list", "customize", "recent", "consolidated"]
+      : ["list", "customize"]
+
+    const sidebarOrganize = createMemo(() =>
+      resolveSidebarOrganize(store.general?.sidebarOrganize, sidebarOrganizeOptions),
+    )
 
     const showCustomAgents = withFallback(
       () => store.general?.showCustomAgents,
@@ -447,16 +472,16 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         setTabGroups(value: boolean) {
           setStore("general", "tabGroups", value)
         },
+        sharedSidePanel: withFallback(() => store.general?.sharedSidePanel, false),
+        setSharedSidePanel(value: boolean) {
+          setStore("general", "sharedSidePanel", value)
+        },
         newQuestionUI: withFallback(() => store.general?.newQuestionUI, defaultSettings.general.newQuestionUI),
         setNewQuestionUI(value: boolean) {
           setStore("general", "newQuestionUI", value)
         },
         sidebarOrganizeOptions,
-        sidebarOrganize: createMemo(() => {
-          const value = store.general?.sidebarOrganize
-
-          return sidebarOrganizeOptions.includes(value) ? value : defaultSettings.general.sidebarOrganize
-        }),
+        sidebarOrganize,
         setSidebarOrganize(value: SidebarOrganize) {
           setStore("general", "sidebarOrganize", value)
         },
@@ -470,6 +495,13 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         followUpBehavior: withFallback(() => store.general?.followUpBehavior, defaultSettings.general.followUpBehavior),
         setFollowUpBehavior(value: FollowUpBehavior) {
           setStore("general", "followUpBehavior", value)
+        },
+        questionSubmitKey: withFallback(
+          () => store.general?.questionSubmitKey,
+          defaultSettings.general.questionSubmitKey,
+        ),
+        setQuestionSubmitKey(value: QuestionSubmitKey) {
+          setStore("general", "questionSubmitKey", value)
         },
       },
       visibility: {
@@ -495,7 +527,7 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         // The List layout always uses the sidebar, and the prototype has no Inbox, so both read as side tabs.
         tabLayout: createMemo((): TabLayout => {
           const stored = store.appearance?.tabLayout ?? defaultSettings.appearance.tabLayout
-          const prototype = prototypes && store.general?.sidebarOrganize === "consolidated"
+          const prototype = sidebarOrganize() === "consolidated"
 
           if (prototype && (store.appearance?.navigation === "list" || stored === "inbox")) return "vertical"
 
@@ -507,14 +539,18 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
           setStore("appearance", "tabLayout", value)
         },
         /** The navigation prototype (Experimental → Consolidated): pinned sessions and groups, and Tabs or List. */
-        navigationPrototype: createMemo(() => prototypes && store.general?.sidebarOrganize === "consolidated"),
+        navigationPrototype: createMemo(() => sidebarOrganize() === "consolidated"),
         navigation: createMemo(() =>
-          prototypes && store.general?.sidebarOrganize === "consolidated" && store.appearance?.navigation === "list"
-            ? "list"
-            : "tabs",
+          sidebarOrganize() === "consolidated" && store.appearance?.navigation === "list" ? "list" : "tabs",
         ),
         setNavigation(value: "tabs" | "list") {
           setStore("appearance", "navigation", value)
+        },
+        tabGrouping: createMemo(() =>
+          sidebarOrganize() === "consolidated" ? (store.appearance?.tabGrouping ?? "none") : "none",
+        ),
+        setTabGrouping(value: "none" | "project" | "server") {
+          setStore("appearance", "tabGrouping", value)
         },
         sidebarOpen: withFallback(() => store.appearance?.sidebarOpen, true),
         setSidebarOpen(value: boolean) {
@@ -526,6 +562,7 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         },
       },
       keybinds: {
+        all: () => store.keybinds ?? {},
         get: (action: string) => store.keybinds?.[action],
         set(action: string, keybind: string) {
           setStore("keybinds", action, keybind)

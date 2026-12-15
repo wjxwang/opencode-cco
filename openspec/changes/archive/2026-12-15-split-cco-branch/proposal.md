@@ -32,6 +32,14 @@ fork 的全部 cco 内容（8 个提交、46 个文件、+5576/−86）都压在
 - **工具与约定**：`openspec/`、`.opencode/`、`.agents/` 中的 skills/commands 仅存在于新分支——在 `dev` 上 `openspec list` 将显示无 root，属预期；OpenSpec 工作统一在新分支进行。
 - **运行时代码**：零改动（`packages/*` 身份识别、服务隔离、bin 包装全部原样保留在新分支上）。
 
+## Outcome (2026-12-15)
+
+- `dev` 已重置为 `upstream/dev` 的 `7badd5f1ff`（上游版本 2.4.3）并 force-push：fork 的提交记录与上游逐提交一致，不再包含任何本项目提交。
+- 新分支名定为 `cco`，承载 `dev` + 全部本项目改动（50 个文件，+5765/−89），已推送 `origin/cco`。
+- 安装 URL 更新：`install-cco`、`opencode-cco.md` 指向 `raw/cco/install-cco`；`script/release-cco.ts` 的 Release body 改为 pin 当前 release tag。
+- 本机构建并安装 `2.4.3-cco.1`，`opencode-cco --version` 与 `opencode --version` 均输出 `v2.4.3-cco.1`。
+- 待人工处理：在 GitHub 仓库设置中把默认分支切换为 `cco`（本机无 API token，无法代执行）。
+
 ### 核查结论（2026-10-19，只读验证）
 
 - **方案前提全部验证通过**：fork point `def5d948ef` 经 GitHub API 确认存在于 anomalyco/opencode 历史（HTTP 200）；上游默认分支即 `dev`（纯分支与上游 1:1 同名，同步恒为 fast-forward）；`script/lint-changed.ts:45` 的基准解析顺序 `["upstream/dev", "origin/dev", "dev"]` 表明上游工具已预置 upstream remote 工作流，无需改脚本；`publish.yml:44` 有 `if: github.repository == 'anomalyco/opencode'` 守卫，fork 向 dev push 不会触发 npm 发布；README 徽章指向 anomalyco/opencode 的 workflow，不受 fork 分支变动影响；fork 上 0 个 open PR、单 worktree，force-push 无受影响方。

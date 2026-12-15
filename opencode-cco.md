@@ -43,7 +43,7 @@
 
 ### 文件级差异清单（`cco` 相对上游 `dev` 的全部不一致）
 
-本次同步基线为上游 `7badd5f1ff`（版本 2.4.3），`cco` 相对 `dev` 共 50 个文件不一致，分三类列出。升级时按本清单逐文件判断哪些属于个性化改动：
+本次同步基线为上游 `2fec7f3023`（版本 2.5.1），`cco` 相对 `dev` 共 50 个文件不一致（+5786/−89），分三类列出。升级时按本清单逐文件判断哪些属于个性化改动：
 
 **（一）补丁进上游包的运行时源码（12 个文件）**——合并上游更新时这些文件会冲突，解冲突目标是「保留 `Identity.chatcode` 分支 + 吸收上游新改动」共存，勿整体取任一侧：
 
@@ -71,13 +71,21 @@
 
 | 路径 | 作用 |
 | --- | --- |
-| `openspec/` | 行为规格与改造记录：`config.yaml`、主规格 `specs/cli/product-identity/spec.md`（升级后可用 `openspec validate --specs` 校验行为契约）、`changes/archive/2026-10-19-rebrand-llm-identity/`（proposal/design/tasks，其中 `design.md` 为设计依据） |
+| `openspec/` | 行为规格与改造记录：`config.yaml`、主规格 `specs/cli/product-identity/spec.md`（升级后可用 `openspec validate --specs` 校验行为契约）、`changes/archive/2026-10-19-rebrand-llm-identity/`（proposal/design/tasks，其中 `design.md` 为设计依据）、`changes/archive/2026-12-15-split-cco-branch/`（dev/cco 分支拆分记录） |
 | `.opencode/commands/opsx-*`、`.opencode/skills/openspec-*`、`.agents/skills/openspec-*` | openspec 工作流的斜杠命令与技能文件（仅供 agent 使用） |
 | `.opencode/tool/` | 删除 `github-pr-search.ts`、`github-triage.ts`（改留 `github-triage.ts.bak`），agent 工具脚本清理 |
 
 **升级合并指引**：先在 `dev` 上快进到 `upstream/dev`，再在 `cco` 上 `git merge dev`；清单之外的文件（含 `packages/server`）与上游一致，可整体取上游；（一）表逐文件冲突解决且必须保留身份开关（默认模式运行时本就走上游路径，两模式天然共存）；（二）（三）表为本地独有内容，上游更新不含对应改动。
 
 设计依据见 `openspec/changes/archive/2026-10-19-rebrand-llm-identity/design.md`。
+
+### 上游同步记录
+
+| 日期 | 上游提交 | 上游版本 | cco 版本 | 说明 |
+| --- | --- | --- | --- | --- |
+| 2026-10-13 | — | — | 2.0.28-cco.1 | fork 基线 `def5d948ef`，身份改造落地 |
+| 2026-12-15 | `7badd5f1ff` | 2.4.3 | 2.4.3-cco.1 | 首次同步上游 204 个提交，冲突：`service-config.ts`、`bun.lock` |
+| 2026-12-15 | `2fec7f3023` | 2.5.1 | 2.5.1-cco.1 | 二次同步；冲突：`generate.ts`、`session/model-request.ts`、`test/generate.test.ts`（均按「保留身份分支 + 吸收上游新结构」解决） |
 
 ## 2. 编译
 
@@ -88,7 +96,7 @@
 bun install
 
 # 发布构建：全部 12 目标平台（channel=local 禁用自动更新，避免本构建被上游 npm 包覆盖）
-OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.28-cco.1 \
+OPENCODE_CHANNEL=local OPENCODE_VERSION=2.5.1-cco.1 \
   bun run --cwd packages/cli build --skip-web-ui
 
 # 单平台快速构建（本机验证用；--skip-install 跳过平台依赖下载）
@@ -101,7 +109,7 @@ OPENCODE_CHANNEL=local bun run --cwd packages/cli build --single --skip-install 
 发布（需 env `GITHUB_TOKEN`，构建 → 打包 → 打 tag → 建 Release → 上传 12 资产一条命令）：
 
 ```bash
-GITHUB_TOKEN=... bun script/release-cco.ts 2.0.28-cco.1
+GITHUB_TOKEN=... bun script/release-cco.ts 2.5.1-cco.1
 # 可选：--skip-build 复用已有 dist；--dry-run 只打包并打印计划
 ```
 

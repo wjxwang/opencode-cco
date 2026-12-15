@@ -85,7 +85,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-10-13 | — | — | 2.0.28-cco.1 | fork 基线 `def5d948ef`，身份改造落地 |
 | 2026-12-15 | `7badd5f1ff` | 2.4.3 | 2.4.3-cco.1 | 首次同步上游 204 个提交，冲突：`service-config.ts`、`bun.lock` |
-| 2026-12-15 | `2fec7f3023` | 2.5.1 | 2.5.1-cco.1 | 二次同步；冲突：`generate.ts`、`session/model-request.ts`、`test/generate.test.ts`（均按「保留身份分支 + 吸收上游新结构」解决） |
+| 2026-12-15 | `2fec7f3023` | 2.5.1 | 2.5.1-cco.1 | 二次同步；冲突：`generate.ts`、`session/model-request.ts`、`test/generate.test.ts`（均按「保留身份分支 + 吸收上游新结构」解决）；已发布 [Release v2.5.1-cco.1](https://github.com/wjxwang/opencode-cco/releases/tag/v2.5.1-cco.1)（12 平台资产） |
 
 ## 2. 编译
 
@@ -130,6 +130,8 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
 
 注意 URL 必须是 `/raw/` 形式（直接读取文件内容）；`/blob/` 形式返回的是 HTML 页面，不能用于 `curl | bash`。
 
+当前最新 Release 为 [`v2.5.1-cco.1`](https://github.com/wjxwang/opencode-cco/releases/tag/v2.5.1-cco.1)（12 个平台资产）；Release 说明里的安装命令 pin 到该 tag 的 `install-cco`。
+
 脚本行为（参照上游 `install`）：
 
 1. 检测 OS/arch、CPU 是否支持 AVX2（选 `-baseline` 变体）、是否 musl（选 `-musl` 变体），覆盖全部 12 个目标（`linux`/`darwin`/`windows` × `x64`/`arm64` 及其 baseline/musl 变体）
@@ -142,7 +144,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
 重新执行同一条安装命令即为升级（幂等替换真身与链接，先显示已装版本再安装）。指定版本钉住：
 
 ```bash
-curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.0.28-cco.1
+curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.5.1-cco.1
 ```
 
 ### 离线与本地产物安装
@@ -155,7 +157,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s
 
 | 项 | 说明 |
 | --- | --- |
-| `-v, --version <tag>` | 安装指定 Release tag（如 `v2.0.28-cco.1`），默认最新 |
+| `-v, --version <tag>` | 安装指定 Release tag（如 `v2.5.1-cco.1`），默认最新 |
 | `-b, --binary <path>` | 跳过下载，安装本地编译产物 |
 | `--no-modify-path` | 不修改 shell rc 文件 |
 | `OPENCODE_INSTALL_DIR` | 安装目录，默认 `~/.opencode-cco/bin` |
@@ -196,7 +198,7 @@ OPENCODE_BIN_PATH="$BIN" node packages/cli/bin/opencode-cco.cjs
 自检：
 
 ```bash
-opencode-cco --version              # 应输出安装版本，如 opencode v2.0.28-cco.1
+opencode-cco --version              # 应输出安装版本，如 opencode v2.5.1-cco.1
 ps -o comm -p <pid>                 # opencode-cco 运行中显示 chatcode-cli
 ```
 

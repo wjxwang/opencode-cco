@@ -30,8 +30,8 @@ Environment:
     OPENCODE_CCO_RELEASE_BASE   Release base URL (default: GitHub releases of wjxwang/opencode-cco)
 
 Examples:
-    curl -fsSL https://github.com/wjxwang/opencode-cco/raw/dev/install-cco | bash
-    curl -fsSL https://github.com/wjxwang/opencode-cco/raw/dev/install-cco | bash -s -- --version v2.0.28-cco.1
+    curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
+    curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.0.28-cco.1
     ./install-cco --binary /path/to/opencode
 EOF
 }

@@ -178,7 +178,7 @@ async function ensureRelease() {
         name: tag,
         draft: false,
         prerelease: false,
-        body: `opencode-cco ${version}\n\nInstall:\ncurl -fsSL https://github.com/${REPO}/raw/dev/install-cco | bash`,
+        body: `opencode-cco ${version}\n\nInstall:\ncurl -fsSL https://github.com/${REPO}/raw/${tag}/install-cco | bash`,
       }),
       signal: AbortSignal.timeout(60_000),
     })

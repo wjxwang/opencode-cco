@@ -28,9 +28,22 @@
 - `packages/server` 服务端零改动
 - 默认模式的全部出站头名、注册行为与进程行为与上游完全一致
 
-### 文件级差异清单（与原 fork 基线的全部不一致）
+### 分支结构
 
-fork 基线为 `def5d948ef`（上游 opencode 同步历史的最后一笔提交），其后 8 笔本地提交共 46 个文件与上游不一致，分三类列出。fork 更新升级时，AI 可按本清单逐文件判断哪些属于个性化改动：
+仓库把「纯上游」与「本项目修改」分成两个分支，提交记录互不混杂：
+
+| 分支 | 内容 | 同步方式 |
+| --- | --- | --- |
+| `dev` | 与 `anomalyco/opencode` 的 `dev` 逐提交一致（fork 镜像，不含任何本地提交） | `git fetch upstream && git merge --ff-only upstream/dev`，永远快进、零冲突 |
+| `cco` | `dev` + 全部本项目改动（身份改造、`install-cco`、发布脚本、openspec 记录） | 先让 `dev` 快进到 `upstream/dev`，再在 `cco` 上 `git merge dev`，冲突只出现在下方清单列出的本地文件 |
+
+- 本项目改动一律提交在 `cco`，不写进 `dev`，保证 fork 的提交记录与上游逐提交一致。
+- 安装与发布 URL 指向 `cco` 分支（见第 3 节）；上游文件（如 `AGENTS.md`）保持原样以维持最小 diff。
+- 同步上游后，`git diff dev..cco` 即本项目的全部改动，可用 `git format-patch dev..cco` 导出回传上游。
+
+### 文件级差异清单（`cco` 相对上游 `dev` 的全部不一致）
+
+本次同步基线为上游 `7badd5f1ff`（版本 2.4.3），`cco` 相对 `dev` 共 50 个文件不一致，分三类列出。升级时按本清单逐文件判断哪些属于个性化改动：
 
 **（一）补丁进上游包的运行时源码（12 个文件）**——合并上游更新时这些文件会冲突，解冲突目标是「保留 `Identity.chatcode` 分支 + 吸收上游新改动」共存，勿整体取任一侧：
 
@@ -62,7 +75,7 @@ fork 基线为 `def5d948ef`（上游 opencode 同步历史的最后一笔提交�
 | `.opencode/commands/opsx-*`、`.opencode/skills/openspec-*`、`.agents/skills/openspec-*` | openspec 工作流的斜杠命令与技能文件（仅供 agent 使用） |
 | `.opencode/tool/` | 删除 `github-pr-search.ts`、`github-triage.ts`（改留 `github-triage.ts.bak`），agent 工具脚本清理 |
 
-**升级合并指引**：清单之外的文件（含 `packages/server`）与上游一致，可直接快进合并；（一）表逐文件冲突解决且必须保留身份开关（默认模式运行时本就走上游路径，两模式天然共存）；（二）（三）表为本地独有内容，上游更新不含对应改动。
+**升级合并指引**：先在 `dev` 上快进到 `upstream/dev`，再在 `cco` 上 `git merge dev`；清单之外的文件（含 `packages/server`）与上游一致，可整体取上游；（一）表逐文件冲突解决且必须保留身份开关（默认模式运行时本就走上游路径，两模式天然共存）；（二）（三）表为本地独有内容，上游更新不含对应改动。
 
 设计依据见 `openspec/changes/archive/2026-10-19-rebrand-llm-identity/design.md`。
 
@@ -104,7 +117,7 @@ bun test                           # 在各 package 目录下分别运行，勿�
 ### 全新机器一键安装
 
 ```bash
-curl -fsSL https://github.com/wjxwang/opencode-cco/raw/dev/install-cco | bash
+curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
 ```
 
 注意 URL 必须是 `/raw/` 形式（直接读取文件内容）；`/blob/` 形式返回的是 HTML 页面，不能用于 `curl | bash`。
@@ -121,7 +134,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/dev/install-cco | bash
 重新执行同一条安装命令即为升级（幂等替换真身与链接，先显示已装版本再安装）。指定版本钉住：
 
 ```bash
-curl -fsSL https://github.com/wjxwang/opencode-cco/raw/dev/install-cco | bash -s -- --version v2.0.28-cco.1
+curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.0.28-cco.1
 ```
 
 ### 离线与本地产物安装

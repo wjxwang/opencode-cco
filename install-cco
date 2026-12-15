@@ -320,8 +320,10 @@ download_and_install() {
     local tmp_dir="${TMPDIR:-/tmp}/opencode_cco_install_$$"
     mkdir -p "$tmp_dir"
 
+    # A ranged GET follows GitHub's asset redirects and costs one byte; HEAD can report the
+    # transient 302 GitHub serves right after an asset is uploaded.
     local http_status
-    http_status=$(curl -sIL -o /dev/null -w "%{http_code}" "$url" || true)
+    http_status=$(curl -sL -r 0-0 -o /dev/null -w "%{http_code}" "$url" || true)
     if [ "$http_status" = "404" ]; then
         echo -e "${RED}Error: ${filename} is not available${NC}"
         if [ -n "${target:-}" ]; then
@@ -331,7 +333,7 @@ download_and_install() {
         rm -rf "$tmp_dir"
         exit 1
     fi
-    if [ "$http_status" != "200" ]; then
+    if [ "$http_status" != "200" ] && [ "$http_status" != "206" ]; then
         echo -e "${RED}Failed to download $url (HTTP $http_status)${NC}"
         rm -rf "$tmp_dir"
         exit 1

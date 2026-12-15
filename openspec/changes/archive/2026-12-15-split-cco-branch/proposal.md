@@ -34,10 +34,10 @@ fork 的全部 cco 内容（8 个提交、46 个文件、+5576/−86）都压在
 
 ## Outcome (2026-12-15)
 
-- `dev` 已重置为 `upstream/dev` 的 `7badd5f1ff`（上游版本 2.4.3）并 force-push：fork 的提交记录与上游逐提交一致，不再包含任何本项目提交。
-- 新分支名定为 `cco`，承载 `dev` + 全部本项目改动（50 个文件，+5765/−89），已推送 `origin/cco`。
+- `dev` 已重置为 `upstream/dev` 并 force-push：先到 `7badd5f1ff`（2.4.3），随后快进到 `2fec7f3023`（2.5.1）；fork 的提交记录与上游逐提交一致，不再包含任何本项目提交。
+- 新分支名定为 `cco`，承载 `dev` + 全部本项目改动（50 个文件，+5794/−89），已推送 `origin/cco`；`git diff dev..cco` 即 fork 的净差异。
 - 安装 URL 更新：`install-cco`、`opencode-cco.md` 指向 `raw/cco/install-cco`；`script/release-cco.ts` 的 Release body 改为 pin 当前 release tag。
-- 本机构建并安装 `2.4.3-cco.1`，`opencode-cco --version` 与 `opencode --version` 均输出 `v2.4.3-cco.1`。
+- 本机构建并安装 `2.5.1-cco.1`，`opencode-cco --version`、`OPENCODE_IDENTITY=chatcode-cli opencode-cco --version` 与 `opencode --version` 均输出 `v2.5.1-cco.1`；身份隔离实测：chatcode 身份读 `service-local-cco.json`，默认身份读 `service-local.json`。
 - 待人工处理：在 GitHub 仓库设置中把默认分支切换为 `cco`（本机无 API token，无法代执行）。
 
 ### 核查结论（2026-10-19，只读验证）

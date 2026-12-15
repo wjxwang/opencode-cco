@@ -76,10 +76,9 @@ const releaseDir = path.join(dist, "release")
 
 if (!values["skip-build"]) {
   console.log(`=== building ${targets.length} targets (channel=${CHANNEL}, version=${version}) ===\n`)
-  await $`bun run --cwd packages/cli build --skip-web-ui`.env({
-    OPENCODE_CHANNEL: CHANNEL,
-    OPENCODE_VERSION: version,
-  })
+  process.env.OPENCODE_CHANNEL = CHANNEL
+  process.env.OPENCODE_VERSION = version
+  await $`bun run --cwd packages/cli build --skip-web-ui`
 } else {
   console.log("=== skipping build, reusing packages/cli/dist ===\n")
 }

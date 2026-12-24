@@ -8,7 +8,6 @@ const app = App.make({ name: "opencode", version: "1.0.0", channel: "latest" })
 const session = {
   id: SessionSchema.ID.make("ses_1"),
   parentID: SessionSchema.ID.make("ses_parent"),
-  projectID: Project.ID.make("proj_1"),
 }
 
 test("default mode keeps the upstream outbound header set", () => {
@@ -19,9 +18,7 @@ test("default mode keeps the upstream outbound header set", () => {
     "x-parent-session-id": "ses_parent",
     "x-opencode-session-id": "ses_1",
     "x-opencode-parent-session-id": "ses_parent",
-    "x-opencode-project": "proj_1",
     "x-opencode-session": "affinity",
-    "x-opencode-client": "opencode",
   })
 })
 

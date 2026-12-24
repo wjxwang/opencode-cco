@@ -43,7 +43,7 @@
 
 ### 文件级差异清单（`cco` 相对上游 `dev` 的全部不一致）
 
-本次同步基线为上游 `2fec7f3023`（版本 2.5.1），`cco` 相对 `dev` 共 50 个文件不一致（+5786/−89），分三类列出。升级时按本清单逐文件判断哪些属于个性化改动：
+本次同步基线为上游 `8d3fd1b49f`（版本 2.6.7），`cco` 相对 `dev` 共 50 个文件不一致（+5794/−89），分三类列出。升级时按本清单逐文件判断哪些属于个性化改动：
 
 **（一）补丁进上游包的运行时源码（12 个文件）**——合并上游更新时这些文件会冲突，解冲突目标是「保留 `Identity.chatcode` 分支 + 吸收上游新改动」共存，勿整体取任一侧：
 
@@ -86,6 +86,7 @@
 | 2026-10-13 | — | — | 2.0.28-cco.1 | fork 基线 `def5d948ef`，身份改造落地 |
 | 2026-12-15 | `7badd5f1ff` | 2.4.3 | 2.4.3-cco.1 | 首次同步上游 204 个提交，冲突：`service-config.ts`、`bun.lock` |
 | 2026-12-15 | `2fec7f3023` | 2.5.1 | 2.5.1-cco.1 | 二次同步；冲突：`generate.ts`、`session/model-request.ts`、`test/generate.test.ts`（均按「保留身份分支 + 吸收上游新结构」解决）；已发布 [Release v2.5.1-cco.1](https://github.com/wjxwang/opencode-cco/releases/tag/v2.5.1-cco.1)（12 平台资产） |
+| 2026-12-24 | `8d3fd1b49f` | 2.6.7 | 2.6.7-cco.1 | 三次同步（+2235 提交）；冲突：`generate.ts`、`session/model-request.ts`（按「保留身份分支 + 吸收上游新增 `x-opencode-project`/`x-opencode-client` 出站头逻辑」解决）；已发布 [Release v2.6.7-cco.1](https://github.com/wjxwang/opencode-cco/releases/tag/v2.6.7-cco.1)（12 平台资产） |
 
 ## 2. 编译
 
@@ -96,7 +97,7 @@
 bun install
 
 # 发布构建：全部 12 目标平台（channel=local 禁用自动更新，避免本构建被上游 npm 包覆盖）
-OPENCODE_CHANNEL=local OPENCODE_VERSION=2.5.1-cco.1 \
+OPENCODE_CHANNEL=local OPENCODE_VERSION=2.6.7-cco.1 \
   bun run --cwd packages/cli build --skip-web-ui
 
 # 单平台快速构建（本机验证用；--skip-install 跳过平台依赖下载）
@@ -109,7 +110,7 @@ OPENCODE_CHANNEL=local bun run --cwd packages/cli build --single --skip-install 
 发布（需 env `GITHUB_TOKEN`，构建 → 打包 → 打 tag → 建 Release → 上传 12 资产一条命令）：
 
 ```bash
-GITHUB_TOKEN=... bun script/release-cco.ts 2.5.1-cco.1
+GITHUB_TOKEN=... bun script/release-cco.ts 2.6.7-cco.1
 # 可选：--skip-build 复用已有 dist；--dry-run 只打包并打印计划
 ```
 
@@ -130,7 +131,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
 
 注意 URL 必须是 `/raw/` 形式（直接读取文件内容）；`/blob/` 形式返回的是 HTML 页面，不能用于 `curl | bash`。
 
-当前最新 Release 为 [`v2.5.1-cco.1`](https://github.com/wjxwang/opencode-cco/releases/tag/v2.5.1-cco.1)（12 个平台资产）；Release 说明里的安装命令 pin 到该 tag 的 `install-cco`。
+当前最新 Release 为 [`v2.6.7-cco.1`](https://github.com/wjxwang/opencode-cco/releases/tag/v2.6.7-cco.1)（12 个平台资产）；Release 说明里的安装命令 pin 到该 tag 的 `install-cco`。
 
 脚本行为（参照上游 `install`）：
 
@@ -144,7 +145,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash
 重新执行同一条安装命令即为升级（幂等替换真身与链接，先显示已装版本再安装）。指定版本钉住：
 
 ```bash
-curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.5.1-cco.1
+curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s -- --version v2.6.7-cco.1
 ```
 
 ### 离线与本地产物安装
@@ -157,7 +158,7 @@ curl -fsSL https://github.com/wjxwang/opencode-cco/raw/cco/install-cco | bash -s
 
 | 项 | 说明 |
 | --- | --- |
-| `-v, --version <tag>` | 安装指定 Release tag（如 `v2.5.1-cco.1`），默认最新 |
+| `-v, --version <tag>` | 安装指定 Release tag（如 `v2.6.7-cco.1`），默认最新 |
 | `-b, --binary <path>` | 跳过下载，安装本地编译产物 |
 | `--no-modify-path` | 不修改 shell rc 文件 |
 | `OPENCODE_INSTALL_DIR` | 安装目录，默认 `~/.opencode-cco/bin` |
@@ -198,7 +199,7 @@ OPENCODE_BIN_PATH="$BIN" node packages/cli/bin/opencode-cco.cjs
 自检：
 
 ```bash
-opencode-cco --version              # 应输出安装版本，如 opencode v2.5.1-cco.1
+opencode-cco --version              # 应输出安装版本，如 opencode v2.6.7-cco.1
 ps -o comm -p <pid>                 # opencode-cco 运行中显示 chatcode-cli
 ```
 

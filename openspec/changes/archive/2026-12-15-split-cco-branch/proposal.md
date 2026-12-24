@@ -38,6 +38,7 @@ fork 的全部 cco 内容（8 个提交、46 个文件、+5576/−86）都压在
 - 新分支名定为 `cco`，承载 `dev` + 全部本项目改动（50 个文件，+5794/−89），已推送 `origin/cco`；`git diff dev..cco` 即 fork 的净差异。
 - 安装 URL 更新：`install-cco`、`opencode-cco.md` 指向 `raw/cco/install-cco`；`script/release-cco.ts` 的 Release body 改为 pin 当前 release tag。
 - 本机构建并安装 `2.5.1-cco.1`，`opencode-cco --version`、`OPENCODE_IDENTITY=chatcode-cli opencode-cco --version` 与 `opencode --version` 均输出 `v2.5.1-cco.1`；身份隔离实测：chatcode 身份读 `service-local-cco.json`，默认身份读 `service-local.json`。
+- 2026-12-24 三次同步上游至 `8d3fd1b49f`（2.6.7，+2235 提交），`dev` 快进推送、`cco` 合并冲突仅 `generate.ts` 与 `session/model-request.ts`（保留 `Identity.chatcode` 分支并吸收上游新增出站头逻辑），已发布 Release `v2.6.7-cco.1`（12 平台资产）；`git diff dev..cco` 仍为 50 个文件（+5794/−89）。
 - 待人工处理：在 GitHub 仓库设置中把默认分支切换为 `cco`（本机无 API token，无法代执行）。
 
 ### 核查结论（2026-10-19，只读验证）
